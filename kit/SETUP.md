@@ -91,7 +91,7 @@ Change `chat.theme` in `brain.config.json` right after each answer so they see i
 - The calendar panel is not offered yet; keep `chat.calendar` false.
 
 ## Round 10: Import
-Say: "Drop in anything you already have and I'll file it: syllabi or course outlines, a timetable screenshot, your CV, a photo of your planner, notes, a list of deadlines." In Brain Chat they can click Attach, drag files in, or paste. Read each one, put every date into `deadlines.md`, every fact into the right module file, and list in one line per file what went where. They can say "nothing for now".
+Say: "Drop in anything you already have and I'll file it: syllabi or course outlines, a timetable screenshot, your CV, a photo of your planner, notes, a list of deadlines." In Brain Chat they can click Attach, drag files in, or paste. Read each one, save the original in that module's `sources/` folder, put every date into `deadlines.md`, every fact into the right module file (the notes the index points to), and list in one line per file what went where. They can say "nothing for now".
 
 ## Round 11: Confirm
 Show a one-screen summary: brain name, modules, answer style, shared-account status, reminders. Ask "Build it?" with options Build / Change something.
@@ -116,7 +116,8 @@ Do all of this in one pass, then verify. "Today" means today in their timezone: 
      "chat": {
        "theme": "hypercard", "accent": "", "pattern": "chladni",
        "weather": null, "today": true, "calendar": false,
-       "voice": false, "runner": true, "promptFile": null, "voiceVocab": ""
+       "voice": false, "runner": true, "promptFile": null, "voiceVocab": "",
+       "planFile": "00-dashboard/day-plan.json", "saver": "auto"
      }
    }
    ```

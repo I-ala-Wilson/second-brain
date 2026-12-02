@@ -1,6 +1,16 @@
 # Kit changelog
 Newest first. Each version lists what changed and the **Migration** steps `/update-brain` applies to existing brains.
 
+## 1.2.0 (2026-12-02) · Brain Chat 0.2.3
+- **Saver mode for Pro plans** (Max and other plans are unchanged). Brain Chat detects a Pro account by itself and then: starts each chat on Sonnet and moves to Opus only for hard turns (proofs, worked problems, debugging, long writing, planning), dropping back after three easy turns; paces usage across the 5-hour window, stepping down to Sonnet only (or Haiku for easy questions) with shorter thinking whenever usage runs ahead of the clock, so a session lasts the full 5 hours; thinks less on easy turns; compacts long chats earlier; suggests a fresh chat when one gets long; and follows token rules (no subagents unless asked, grep before reading, long imports turned into short notes once). A Read hook stops whole-file reads of big files and PDFs in saver mode. Override with `"saver": true` or `false` in the `chat` block. Picking a model with `/model` turns auto switching off for that chat.
+- **Day plan:** tell the brain your schedule for today and Brain Chat shows it as a timeline on the home screen and a Now / Next strip in every chat; the prompt hook keeps the current block in view.
+- **Answer timer:** when the brain asks you a drill or practice question, a countdown bar shows under the reply with a soft chime if you drift.
+- Background jobs sit in a small tile beside the text box; diagram and widget rendering fixes.
+- **Smarter file structure** (all plans): the index names every file and what is in it, files split at 250 lines into a folder with an `INDEX.md`, long files start with a `Contents:` line, raw imports live in `sources/` behind a notes file, and NOW.md stays under 60 lines. Fewer searches and smaller reads.
+- **Usage meter:** Brain Chat shows how much of the 5-hour limit is used next to the context meter, with the reset time on hover.
+- `git pull` alone is now enough: the prompt hook notices the new kit version and applies the update on the next message.
+- **Migration:** in `brain.config.json`, add `"planFile": "00-dashboard/day-plan.json"` and `"saver": "auto"` to the `chat` block if missing. Run the Brain Chat step in /update-brain. Then tidy the brain once to the new File structure rules in `CLAUDE.md`: split any file over 250 lines, add `Contents:` lines to files over 100 lines, move raw imports into `sources/` behind a notes file, trim NOW.md, and make sure every file has an accurate index row. Tell them in one line that Pro accounts now get saver mode automatically and that they can tell the brain their plan for the day.
+
 ## 1.1.2 (2026-11-18) · Brain Chat 0.2.2
 - The permission-mode picker is now a themed menu with a short description of each mode.
 - **Migration:** none. Run the Brain Chat step in /update-brain.

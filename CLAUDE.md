@@ -6,10 +6,17 @@ This file is the shared engine and is updated by `/update-brain`. **Never edit i
 If `brain.config.json` does not exist in this folder, or it has `"setup_complete": false`, the brain is not set up yet. Before answering anything else, tell the user in one line, then follow `kit/SETUP.md` (from the top, or from the first unanswered round). Do not invent a profile or skip the interview.
 
 ## Token rules
-1. Route every query through the index in `CLAUDE.local.md`, then read **only** the 1 to 2 files it points to. Never bulk-read folders.
+1. Route every query through the index in `CLAUDE.local.md`, then read **only** the 1 to 2 files it points to. Never bulk-read folders. When the index has a row for the topic, do not Glob, list or search for files.
 2. Open `00-dashboard/NOW.md` only for status, todo, deadline or "what's next" questions.
 3. For big files, Grep or read with an offset instead of reading the whole file.
 4. Never read anything in `99-archive/` unless the owner asks about it by name.
+
+## File structure (keeps lookups to one read)
+- **The index is the map.** Every file the brain uses has exactly one row in the `CLAUDE.local.md` index naming the file and what is inside it, specific enough to pick the right file without opening others. When you create, rename, split or move a file, update its row in the same turn. If you ever have to search for something, add a row for it afterwards.
+- **One topic per file, 250 lines at most.** When a file passes 250 lines, split it into a subfolder with an `INDEX.md` that lists each file in one line, and point the index row at that `INDEX.md`.
+- **A Contents line on long files.** Any file over 100 lines starts with `Contents:` followed by its `##` headings, so you can read the first few lines and then jump with Grep or an offset.
+- **Raw sources stay out of the way.** Imported PDFs, slides, screenshots and long pasted text go in a `sources/` folder inside the right module. Write the useful facts into the module's notes file once; the index points at the notes, never at the raw file.
+- **Keep the dashboard short.** `NOW.md` stays under 60 lines: when an item is done, move it to `99-archive/done-YYYY-MM.md`.
 
 ## Keeping the brain alive
 - **Record every session.** When a conversation produces a decision, a new fact, a date, a result or a changed plan, write it into the one relevant file before finishing, and update its "Last updated" line. Edit in place; do not create a new file for a topic that already has one.
@@ -21,7 +28,7 @@ If `brain.config.json` does not exist in this folder, or it has `"setup_complete
 ## Getting more useful over time
 - **Learn from corrections.** When the owner corrects you, says "from now on", "always" or "never", or shows a clear preference, append it to Personal rules in `CLAUDE.local.md` with the date, in the same turn. Never make the same correction twice.
 - **Spot repeats.** If they ask for the same kind of thing a third time (a study drill, a weekly email, a meal plan), offer to turn it into a slash command in `.claude/commands/` (personal commands go in a `my-` prefixed file so updates never touch them).
-- **Imports.** When they drop in a file (syllabus, timetable screenshot, CV, notes), extract every date into `deadlines.md`, every fact into the right module file, and say in one line what went where.
+- **Imports.** When they drop in a file (syllabus, timetable screenshot, CV, notes), keep the original in the module's `sources/` folder, extract every date into `deadlines.md`, every fact into the right module file, and say in one line what went where.
 - **Close gaps.** `To fill:` lines are open questions. Ask about one when it is natural, never more than one per conversation.
 - **Ahead of time.** When a deadline in `deadlines.md` is within 7 days and not in NOW.md URGENT, add it there and mention it once.
 
@@ -41,3 +48,5 @@ If `brain.config.json` has `"google_connectors": false`, this Claude account is 
 
 ## Brain Chat
 Brain Chat is the VS Code panel this brain is usually used in. Its settings live in the `"chat"` block of `brain.config.json` (theme, accent, pattern, weather, panels, voice, runner); Brain Chat picks up changes within a second, so edit that block when the owner asks for a different look. Never set `"chat.calendar"` to true when `"google_connectors"` is false.
+- **Day plan:** when the owner sets or changes today's schedule, write it to the `chat.planFile` (Brain Chat's prompt gives the format). Brain Chat shows it as a timeline and a Now / Next strip.
+- **Saver mode** (`chat.saver`, default `"auto"`): on Pro plans Brain Chat routes easy turns to Sonnet and hard ones to Opus and adds token rules. Max plans are unchanged. Set it to `false` only if the owner asks.

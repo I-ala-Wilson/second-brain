@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: setup nudge, live time, birthday and weekly-review reminders.
+"""UserPromptSubmit hook: setup nudge, kit update check, live time, day plan, birthday and weekly-review reminders.
 
 Everything is driven by brain.config.json. Prints nothing it was not asked to print.
 """
@@ -30,6 +30,21 @@ try:
 except Exception as e:
     print(f"brain.config.json is unreadable ({e}). Tell the user and offer to fix it.")
     sys.exit(0)
+
+def kit_latest():
+    try:
+        m = re.search(r"^## (\d+\.\d+\.\d+)", (ROOT / "kit" / "CHANGELOG.md").read_text(), re.M)
+        return m.group(1) if m else None
+    except Exception:
+        return None
+
+
+latest = kit_latest()
+if cfg.get("setup_complete") is not False and latest and cfg.get("kit_version") != latest:
+    print(f"KIT UPDATE PENDING: this brain is on kit {cfg.get('kit_version', 'unknown')} but the files are {latest} "
+          "(someone ran git pull). Before answering, tell the user in one line, then follow steps 3 to 5 of "
+          ".claude/commands/update-brain.md (skip the git pull, it is already done): reinstall Brain Chat if a newer "
+          "version is listed, apply each newer Migration, set kit_version.")
 
 if cfg.get("setup_complete") is False:
     print("SETUP IN PROGRESS: brain.config.json says setup_complete is false. Continue the interview in "
@@ -65,6 +80,29 @@ if hooks.get("time", True):
         other = dt.datetime.now(ZoneInfo(second["tz"]))
         line += f" | {other:%a %d %b %H:%M} {second.get('label') or other.tzname()}"
     print(line)
+
+plan_file = (cfg.get("chat") or {}).get("planFile")
+if plan_file:
+    rule = (f"If this message sets, shifts or breaks today's schedule (starting late, extending a block, skipping, "
+            f"a new time, 'lunch at 12'), rewrite {plan_file} in this same turn.")
+    mins = now.hour * 60 + now.minute
+    hm = lambda t: int(t.split(":")[0]) * 60 + int(t.split(":")[1])
+    try:
+        plan = json.loads((ROOT / plan_file).read_text())
+        blocks = sorted(plan.get("blocks", []), key=lambda b: hm(b["start"]))
+    except Exception:
+        plan, blocks = {}, []
+    desc = lambda b: f"{b['label']}{(' · ' + b['detail']) if b.get('detail') else ''} ({b['start']}–{b['end']})"
+    if plan.get("date") == today.isoformat() and blocks:
+        cur = next((b for b in blocks if hm(b["start"]) <= mins < hm(b["end"])), None)
+        nxt = next((b for b in blocks if hm(b["start"]) > mins), None)
+        if mins >= max(hm(b["end"]) for b in blocks):
+            print("DAY PLAN: today's plan has ended. " + rule)
+        elif cur:
+            print(f"DAY PLAN now: {desc(cur)}, {hm(cur['end']) - mins} min left"
+                  + (f"; next: {desc(nxt)}" if nxt else "") + ". " + rule)
+        else:
+            print(f"DAY PLAN: between blocks; next: {desc(nxt)}. " + rule)
 
 if hooks.get("birthdays"):
     path = ROOT / cfg.get("birthdays_file", "01-profile/birthdays.md")
