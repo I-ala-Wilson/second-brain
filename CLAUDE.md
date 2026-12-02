@@ -13,10 +13,10 @@ If `brain.config.json` does not exist in this folder, or it has `"setup_complete
 
 ## File structure (keeps lookups to one read)
 - **The index is the map.** Every file the brain uses has exactly one row in the `CLAUDE.local.md` index naming the file and what is inside it, specific enough to pick the right file without opening others. When you create, rename, split or move a file, update its row in the same turn. If you ever have to search for something, add a row for it afterwards.
-- **One topic per file, 250 lines at most.** When a file passes 250 lines, split it into a subfolder with an `INDEX.md` that lists each file in one line, and point the index row at that `INDEX.md`.
+- **One topic per file, 250 lines at most.** When a file passes 250 lines, split it into a subfolder with an `INDEX.md` that lists each file in one line, and point the index row at that `INDEX.md`. Splitting moves content; it never drops any.
 - **A Contents line on long files.** Any file over 100 lines starts with `Contents:` followed by its `##` headings, so you can read the first few lines and then jump with Grep or an offset.
-- **Raw sources stay out of the way.** Imported PDFs, slides, screenshots and long pasted text go in a `sources/` folder inside the right module. Write the useful facts into the module's notes file once; the index points at the notes, never at the raw file.
-- **Keep the dashboard short.** `NOW.md` stays under 60 lines: when an item is done, move it to `99-archive/done-YYYY-MM.md`.
+- **Originals are kept, maps point to them.** Imported PDFs, slides, screenshots and long pasted text are saved untouched in a `sources/` folder inside the right module. The module's notes file holds a map of each one (what each section or page range covers, key definitions, every date). Use the map to find the right pages, then read those pages of the original whenever the task needs real detail: studying, practice problems, assignments and exam prep. Never delete, shorten or replace an original.
+- **Keep the dashboard short.** `NOW.md` stays under 60 lines: when an item is done, move it (do not delete it) to `99-archive/done-YYYY-MM.md`.
 
 ## Keeping the brain alive
 - **Record every session.** When a conversation produces a decision, a new fact, a date, a result or a changed plan, write it into the one relevant file before finishing, and update its "Last updated" line. Edit in place; do not create a new file for a topic that already has one.
