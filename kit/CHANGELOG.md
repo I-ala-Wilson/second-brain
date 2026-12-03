@@ -1,6 +1,10 @@
 # Kit changelog
 Newest first. Each version lists what changed and the **Migration** steps `/update-brain` applies to existing brains.
 
+## 1.2.1 (2026-12-03) · Brain Chat 0.2.5
+- **Sign in without a terminal:** when Claude is signed out (first install, or the login expired), Brain Chat shows a "Sign in to Claude" card instead of an error. One button opens the Claude sign-in page in your browser; approve it there and come back. If the page shows a code, paste it into the card. Anything you typed while signed out is kept and sends by itself once you are in. `/login` (switch accounts) and `/logout` now work inside Brain Chat.
+- **Migration:** none. Run the Brain Chat step in /update-brain.
+
 ## 1.2.0 (2026-12-02) · Brain Chat 0.2.4
 - **Saver mode for Pro plans** (Max and other plans are unchanged). Brain Chat detects a Pro account by itself and then: starts each chat on Sonnet and moves to Opus only for hard turns (proofs, worked problems, debugging, long writing, planning), dropping back after three easy turns; paces usage across the 5-hour window, stepping down to Sonnet only (or Haiku for easy questions) with shorter thinking whenever usage runs ahead of the clock, so a session lasts the full 5 hours; thinks less on easy turns; compacts long chats earlier; suggests a fresh chat when one gets long; and follows token rules (no subagents unless asked, grep before reading, long imports kept in full in `sources/` with a page map in the notes, so the right pages are read instead of the whole file). A Read hook stops whole-file reads of big files and PDFs in saver mode. Override with `"saver": true` or `false` in the `chat` block. Picking a model with `/model` turns auto switching off for that chat.
 - **Day plan:** tell the brain your schedule for today and Brain Chat shows it as a timeline on the home screen and a Now / Next strip in every chat; the prompt hook keeps the current block in view.
